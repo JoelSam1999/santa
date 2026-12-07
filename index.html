@@ -151,6 +151,7 @@ input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px soli
 .pr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
 .pa{display:flex;gap:6px}.btn.sm{min-height:38px;padding:0 14px;font-size:14px}
 a{color:var(--berry-ink)}
+.pairs{width:100%;border-collapse:collapse;margin-top:14px}.pairs th,.pairs td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}.pairs th{font-size:13px;color:var(--mute);font-weight:600}.pairs td:first-child{font-weight:700}
 </style>
 <p class="foot">🎄 Only you see who your elf is. Wishlists and helper contacts are visible to people in this exchange.<span id="orglink"></span></p>
 
@@ -370,8 +371,9 @@ function renderOrg(){
   <div class="card org"><h2>Draw names</h2>
     <p class="lead">${closed?(org.members.length<3?'You need at least 3 people.':'Everyone gets one elf and nobody draws themselves. The pairs aren\'t shown here.'):'Available once enrolment closes.'}</p>
     ${org.stale?'<div class="warn">The list changed since the last draw. Redraw so everyone is paired.</div>':''}
-    <div class="acts"><button type="button" class="btn pri" id="o-d" ${closed&&org.members.length>=3?'':'disabled'}>${arm==='draw'?'Click again to confirm':s.drawnAt?'Redraw names':'Draw names'}</button></div>
-    <div class="msg" id="dm"></div></div>
+    <div class="acts"><button type="button" class="btn pri" id="o-d" ${closed&&org.members.length>=3?'':'disabled'}>${arm==='draw'?'Click again to confirm':s.drawnAt?'Redraw names':'Draw names'}</button>${s.drawnAt?`<button type="button" class="btn ghost" id="o-p">${org.pairs?'Hide pairs':'Show who drew whom'}</button>`:''}</div>
+    <div class="msg" id="dm"></div>
+    ${org.pairs?`<table class="pairs"><thead><tr><th>Santa</th><th>Gives a gift to</th></tr></thead><tbody>${org.pairs.map(x=>`<tr><td>${esc(x.santa)}</td><td>🎁 ${esc(x.elf)}</td></tr>`).join('')}</tbody></table>`:''}</div>
   <div class="card org"><h2>People (${org.members.length})</h2>
     ${org.members.length?`<div class="plist">${org.members.map(p=>`<div class="pr"><div><b>${esc(p.name)}</b><span class="muted"> · ${p.wishCount} wish${p.wishCount===1?'':'es'}</span></div><div class="pa"><button class="btn ghost sm" data-pin="${esc(p.id)}">Reset PIN</button><button class="btn ghost sm" data-del="${esc(p.id)}">${arm==='del'+p.id?'Click again':'Remove'}</button></div></div>`).join('')}</div>`:'<p class="muted">Nobody has enrolled yet.</p>'}
     <div id="rp"></div><div class="msg" id="pmsg"></div>
@@ -379,6 +381,7 @@ function renderOrg(){
   $('#org').onsubmit=e=>{e.preventDefault();saveCfg()};
   const cn=$('#o-close');if(cn)cn.onclick=()=>saveCfg(new Date().toISOString());
   $('#o-d').onclick=draw;
+  const op=$('#o-p');if(op)op.onclick=()=>{if(org.pairs){delete org.pairs;renderOrg()}else orgCall('pairs',{},'dm')};
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>removeMember(b.dataset.del));
   document.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>resetPin(b.dataset.pin));
   $('#o-out').onclick=()=>{orgPw=null;org=null;store.del('ss-org-pw',true);location.hash=''};
