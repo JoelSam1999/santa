@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Secret Santa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cosy, jolly, a little magical — Christmas morning
+   IDEA: a festive window: string lights, falling snow, a snowy pine ridge, and gift-tag cards
+   PICTURE: the enrol form / your elf's gift tag is the hero under a lit-up holiday header
+   COLOUR and TYPE: Christmas red field, evergreen, snow white, gold lights; Mountains of Christmas + Young Serif + Figtree
+   LAYOUT: red header with lights and forest, then candy-cane-topped cards on a snowy ground */
+:root{color-scheme:light dark;--bg:light-dark(#f3f7f4,#081a14);--card:light-dark(#fffdf8,#10291f);--ink:light-dark(#1b2620,#f1f5f0);--mute:light-dark(#5a6a62,#a9bdb2);--line:light-dark(#e4dccd,#284a3c);--pine:#0e4a32;--snow:#fffdf8;--red:#b5121b;--berry:#c8161f;--berry-ink:light-dark(#b5121b,#ff8f86);--gold:#f2c14e;--ice:light-dark(#eaf3ec,#173a2d);--tag:light-dark(#ecd6a6,#d9bd85)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) radial-gradient(light-dark(#dbe9df,#11281f) 1.2px,transparent 1.6px) 0 0/22px 22px;color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+button,input,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hd{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#d42a2f,#8e0d14 70%);color:var(--snow);padding:clamp(56px,7vw,80px) max(5vw,16px) 0}
+.lights{position:absolute;left:0;right:0;top:0;width:100%;height:58px}
+.lights .b{animation:tw 1.6s ease-in-out infinite alternate}
+.lights .b:nth-of-type(3n){animation-delay:.5s}.lights .b:nth-of-type(3n+1){animation-delay:1s}
+@keyframes tw{from{opacity:.45;filter:none}to{opacity:1;filter:drop-shadow(0 0 6px currentColor)}}
+.hd .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;padding-bottom:clamp(70px,9vw,110px)}
+.hd h1{font-family:"Mountains of Christmas","Young Serif",serif;font-weight:700;font-size:clamp(46px,8vw,84px);line-height:1;text-shadow:0 3px 0 rgb(0 0 0/.18)}
+.hd p{margin:12px 0 0;color:#ffe3df;max-width:56ch;font-size:17px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;font-weight:600}
+.facts span{white-space:nowrap;background:rgb(255 255 255/.14);border:1px solid rgb(255 255 255/.25);padding:6px 12px;border-radius:999px}
+.facts b{color:var(--gold);font-weight:700}
+.tagart{width:200px;height:200px}
+.tagart .sw{transform-origin:100px 6px;animation:sw 4s ease-in-out infinite alternate}
+@keyframes sw{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.forest{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:clamp(70px,9vw,110px)}
+.snowfx{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.snowfx i{position:absolute;top:-12px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.85;box-shadow:0 0 4px rgb(255 255 255/.7);animation:fall var(--d) linear infinite;animation-delay:var(--dl)}
+@keyframes fall{to{transform:translate(var(--x),105vh)}}
+@media(prefers-reduced-motion:reduce){.snowfx{display:none}}
+@media(max-width:600px){.hd .wrap{grid-template-columns:1fr}.tagart{display:none}}
+</style>
+<div class="snowfx" id="snow" aria-hidden="true"></div>
+<header class="hd">
+  <svg class="lights" viewBox="0 0 1000 58" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 8 Q62 40 125 8 T250 8 T375 8 T500 8 T625 8 T750 8 T875 8 T1000 8" fill="none" stroke="#1c2a22" stroke-width="2.5"/>
+    <g id="bulbs"></g>
+  </svg>
+  <div class="wrap">
+    <div>
+      <h1 id="title">Secret Santa</h1>
+      <p id="sub">Join the fun! Write your wishlist and name two people your Santa can quietly ask for hints. Names are drawn after enrolment closes.</p>
+      <div class="facts" id="facts"></div>
+    </div>
+    <svg class="tagart" viewBox="0 0 200 200" aria-hidden="true">
+      <g class="sw">
+        <path d="M100 6v40" stroke="#f2c14e" stroke-width="3"/>
+        <rect x="40" y="70" width="120" height="110" rx="6" fill="#0e4a32"/>
+        <rect x="40" y="70" width="120" height="110" rx="6" fill="url(#sh)"/>
+        <rect x="88" y="70" width="24" height="110" fill="#f2c14e"/>
+        <rect x="30" y="52" width="140" height="28" rx="5" fill="#13623f"/>
+        <rect x="88" y="52" width="24" height="28" fill="#f7d06b"/>
+        <path d="M100 52c-14-26-44-20-34-4 6 9 22 6 34 4zm0 0c14-26 44-20 34-4-6 9-22 6-34 4z" fill="#f2c14e" stroke="#c99a2c" stroke-width="2"/>
+        <circle cx="100" cy="50" r="7" fill="#c99a2c"/>
+        <g transform="rotate(14 150 140)"><path d="M132 118h48a5 5 0 0 1 5 5v36a5 5 0 0 1-5 5h-48l-12-23z" fill="#ecd6a6"/><circle cx="130" cy="141" r="4" fill="#8e0d14"/><text x="140" y="146" font-family="Mountains of Christmas,serif" font-weight="700" font-size="15" fill="#8e0d14">To: ?</text></g>
+      </g>
+      <defs><linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs>
+    </svg>
+  </div>
+  <svg class="forest" viewBox="0 0 1200 110" preserveAspectRatio="none" aria-hidden="true">
+    <defs><g id="tr"><path d="M0-62 22-20H10L30 8H-30L-10-20H-22z" fill="#0b3a27"/><path d="M0-62 9-45-0-49-9-45zM-10-20 0-27 10-20 4-17-4-17z" fill="#fff" opacity=".9"/><rect x="-4" y="8" width="8" height="10" fill="#3b2414"/></g></defs>
+    <g id="trees"></g>
+    <path d="M0 92 Q150 72 300 88 T600 86 T900 90 T1200 84 V110 H0z" fill="var(--bg)"/>
+  </svg>
+</header>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(26px,3.4vw,34px) clamp(18px,3vw,30px) clamp(18px,3vw,28px);box-shadow:0 2px 0 light-dark(#e6dccb,#06140f),0 14px 30px -14px rgb(60 10 10/.35);overflow:hidden}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(-45deg,#c8161f 0 12px,#fffdf8 12px 24px)}
+.card h2{color:light-dark(#8e0d14,#ffd9d4)}
+.card h2::before{content:"";display:inline-block;width:.62em;height:.62em;margin-right:.35em;vertical-align:.05em;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff8 0 18%,transparent 22%),var(--o,#c8161f);box-shadow:inset -2px -3px 0 rgb(0 0 0/.18)}
+.card:nth-child(2n) h2::before{--o:#13623f}
+.card+.card{margin-top:20px}
+.card h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:6px}
+.card h3{font-size:20px;margin:24px 0 8px;color:light-dark(#0e4a32,#9fe0bd)}
+.lead{color:var(--mute);margin:0 0 16px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 5px}
+label small{font-weight:400;color:var(--mute)}
+input,textarea{width:100%;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:light-dark(#fff,#0b2018)}
+textarea{min-height:76px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--berry);outline-offset:2px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
+.btn.pri{background:linear-gradient(#d9262f,#a50f17);border-color:#8e0d14;color:#fff;box-shadow:0 3px 0 #6e0a10;font-size:17px;padding:0 24px}
+.btn.pri:active{transform:translateY(2px);box-shadow:0 1px 0 #6e0a10}
+.btn.pine{background:linear-gradient(#17714a,#0e4a32);border-color:#0b3a27;color:var(--snow);box-shadow:0 3px 0 #08281b}
+.btn.ghost{background:none}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.x{min-width:44px;padding:0;border-radius:10px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center}
+.helper{background:var(--ice);border:1.5px dashed light-dark(#a8cbb5,#2e5a48);border-radius:14px;padding:4px 14px 14px;margin-top:10px}
+.wish{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 44px;gap:8px;margin-top:8px}
+@media(max-width:600px){.wish{grid-template-columns:minmax(0,1fr) 44px}.wish input:nth-child(2){grid-column:1;grid-row:2}.wish .x{grid-row:1/3;grid-column:2}}
+.msg{margin-top:12px;font-weight:600;color:var(--berry-ink);min-height:1.5em}
+.ok{color:light-dark(#1b7a4f,#7fe0b1)}
+</style>
+<main class="band"><div class="wrap grid">
+  <section id="main"><div class="card"><h2>Loading…</h2><p class="lead">Fetching the list.</p></div></section>
+  <aside id="side"></aside>
+</div></main>
+
+<style>
+.elf{background:var(--tag) repeating-linear-gradient(90deg,transparent 0 40px,rgb(0 0 0/.025) 40px 41px);color:#2a1d0c;border:0;box-shadow:0 18px 40px -16px rgb(80 40 0/.5)}
+.elf::before{background:repeating-linear-gradient(-45deg,#13623f 0 12px,#f2c14e 12px 24px)!important;height:10px!important;border-radius:0!important;left:0!important;right:0!important;top:0!important;width:auto!important}
+.elf h2::before{display:none}
+.elf .k{font-size:14px;font-weight:700;letter-spacing:.02em;color:#6b4e1d}
+.elf h2{font-family:"Mountains of Christmas",serif;font-weight:700;font-size:clamp(44px,7vw,68px);color:#8e0d14;margin:4px 0 12px}
+.elf h3{color:#0e4a32}
+.elf ul{padding-left:20px;margin:6px 0}.elf a{color:#8e1d16;font-weight:600}
+.hl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:8px}
+@media(max-width:600px){.hl{grid-template-columns:minmax(0,1fr)}}
+.hl div{background:rgb(255 255 255/.55);border-radius:10px;padding:10px 12px}
+.hl b{display:block}.hl span{overflow-wrap:anywhere}
+.mine ul{padding-left:20px;margin:6px 0}
+.muted{color:var(--mute)}
+.stat{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.stat:last-child{border:0}.stat b{text-align:right;white-space:nowrap}
+.big{font-family:"Mountains of Christmas",serif;font-weight:700;font-size:clamp(32px,4vw,44px);line-height:1;color:var(--berry-ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:var(--ice);border-radius:999px;padding:6px 12px 6px 8px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:7px}
+.chip::before{content:"";width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff9 0 20%,transparent 25%),var(--o);box-shadow:inset -1px -2px 0 rgb(0 0 0/.2)}
+.chip:nth-child(3n+1){--o:#c8161f}.chip:nth-child(3n+2){--o:#13623f}.chip:nth-child(3n){--o:#e0a92a}
+.chip button{border:0;background:none;cursor:pointer;color:var(--berry-ink);font-weight:700;min-width:28px;min-height:28px;border-radius:50%}
+.org{border-top:4px solid var(--berry)}
+.warn{background:light-dark(#fff1ef,#3a1714);border-radius:10px;padding:10px 12px;font-weight:600;margin-top:12px}
+.foot{font-size:13px;color:var(--mute);text-align:center;padding:0 16px 32px}
+.foot a{color:var(--mute)}
+.orgbar{background:var(--pine);color:var(--snow);border-radius:14px;padding:12px 16px;margin-bottom:20px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;font-weight:600}
+.orgbar a{color:var(--gold)}
+.plist{display:grid;gap:2px;margin-top:6px}
+.pr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.pa{display:flex;gap:6px}.btn.sm{min-height:38px;padding:0 14px;font-size:14px}
+a{color:var(--berry-ink)}
+</style>
+<p class="foot">🎄 Only you see who your elf is. Wishlists and helper contacts are visible to people in this exchange.<span id="orglink"></span></p>
+
+<script>
+{
+// decorations
+{const B=document.getElementById('bulbs'),cols=['#ff4d4d','#f2c14e','#4ade80','#60a5fa','#f472b6'];let h='';for(let i=0;i<24;i++){const x=20+i*(960/23),y=8+16*Math.sin(Math.PI*((x%125)/125));const c=cols[i%5];h+=`<g class="b" style="color:${c}"><rect x="${x-3}" y="${y-2}" width="6" height="7" fill="#2b3a30"/><ellipse cx="${x}" cy="${y+13}" rx="6" ry="10" fill="${c}"/></g>`}B.innerHTML=h;
+const T=document.getElementById('trees');let t='';for(let i=0;i<40;i++){const x=i*31+(i%3)*7,sc=.7+((i*37)%10)/14,y=92-((i*13)%9);t+=`<use href="#tr" transform="translate(${x} ${y}) scale(${sc.toFixed(2)})"/>`}T.innerHTML=t;
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const S=document.getElementById('snow');let f='';for(let i=0;i<45;i++)f+=`<i style="left:${(Math.random()*100).toFixed(1)}%;--s:${(2+Math.random()*5).toFixed(1)}px;--d:${(8+Math.random()*12).toFixed(1)}s;--dl:-${(Math.random()*20).toFixed(1)}s;--x:${(Math.random()*80-40).toFixed(0)}px"></i>`;S.innerHTML=f}}
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const link=u=>/^https:\/\//i.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener">link</a>`:'';
+const fmt=iso=>iso?new Date(iso).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'—';
+const fmtD=d=>d?new Date(d+'T00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'}):'—';
+const toLocalInput=iso=>{if(!iso)return'';const d=new Date(iso),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`};
+const store={get(k,s){try{return JSON.parse((s?sessionStorage:localStorage).getItem(k))}catch{return null}},set(k,v,s){try{(s?sessionStorage:localStorage).setItem(k,JSON.stringify(v))}catch{}},del(k,s){try{(s?sessionStorage:localStorage).removeItem(k)}catch{}}};
+
+async function api(action,data={}){
+  let r;
+  try{r=await fetch('/api/santa',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data})})}
+  catch{throw new Error('Can\'t reach the server. Check your connection and try again.')}
+  const j=await r.json().catch(()=>({ok:false,error:'The server sent an unexpected answer. Try again in a moment.'}));
+  if(!j.ok)throw new Error(j.error||'Something went wrong.');
+  return j;
+}
+
+let pub=null,loadErr='',session=store.get('ss-session'),me=null,elf=null,mode='enrol',editing=false,draft=null,busy=false,arm='';
+let orgView=location.hash==='#organiser',orgPw=store.get('ss-org-pw',true),org=null;
+addEventListener('hashchange',()=>{orgView=location.hash==='#organiser';arm='';editing=false;renderMain();renderFoot();scrollTo(0,0)});
+
+const left=()=>{const c=pub?.settings?.closeAt;if(!c)return'';const ms=new Date(c)-Date.now();if(ms<=0)return'closed';const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?`${d}d ${h}h`:h?`${h}h ${m}m`:`${m}m`};
+const isClosed=()=>!!pub?.settings?.closeAt&&Date.now()>=new Date(pub.settings.closeAt).getTime();
+
+init();
+async function init(){
+  renderFoot();
+  await refresh();
+  if(session){try{const j=await api('login',session);me=j.me;elf=j.elf}catch{session=null;store.del('ss-session')}}
+  renderMain();
+  if(orgView&&orgPw)loadOrg();
+  setInterval(()=>{refresh();renderTop()},60000);
+}
+async function refresh(){
+  try{pub=await api('state');loadErr=''}catch(e){loadErr=e.message}
+  renderTop();renderSide();
+}
+
+function renderTop(){
+  const s=pub?.settings;
+  if(s?.title){$('#title').textContent=s.title;document.title=s.title}
+  if(!pub){$('#facts').innerHTML='';return}
+  const f=[],l=left();
+  if(s.closeAt)f.push(l==='closed'?'<span>Enrolment closed</span>':`<span>Closes in <b>${esc(l)}</b></span>`);
+  f.push(`<span>${pub.members.length} enrolled</span>`);
+  if(s.budget)f.push(`<span>Budget ${esc(s.budget)}</span>`);
+  if(s.exchangeOn)f.push(`<span>Exchange ${esc(fmtD(s.exchangeOn))}</span>`);
+  $('#facts').innerHTML=f.join('');
+  const w=$('#main .when');if(w)w.textContent=l;
+}
+
+function renderSide(){
+  const S=$('#side');
+  if(!pub){S.innerHTML='';return}
+  const s=pub.settings,closed=isClosed();
+  S.innerHTML=`<div class="card"><h2>The exchange</h2>
+  <div class="stat"><span>Enrolled</span><b class="big">${pub.members.length}</b></div>
+  <div class="stat"><span>Enrolment ${closed?'closed':'closes'}</span><b>${esc(fmt(s.closeAt))}</b></div>
+  <div class="stat"><span>Gift exchange</span><b>${esc(fmtD(s.exchangeOn))}</b></div>
+  <div class="stat"><span>Budget</span><b>${esc(s.budget||'—')}</b></div>
+  <div class="stat"><span>Names drawn</span><b>${pub.drawn?'Yes':'Not yet'}</b></div>
+  ${s.note?`<p class="muted" style="margin:12px 0 0">${esc(s.note)}</p>`:''}
+  <h3>Who's in</h3>${pub.members.length?`<div class="chips">${pub.members.map(n=>`<span class="chip">${esc(n)}</span>`).join('')}</div>`:'<p class="muted">Nobody yet — be the first.</p>'}</div>`;
+}
+
+function renderFoot(){
+  const o=$('#orglink');
+  const known=store.get('ss-org-device');
+  o.innerHTML=orgView?' · <a href="#">Back to the participant page</a>':known?' · <a href="#organiser">Organiser tools</a>':'';
+}
+
+/* ---------------- participant ---------------- */
+function renderMain(){
+  const M=$('#main');
+  if(orgView){renderOrg();return}
+  if(editing)return;
+  if(!pub){M.innerHTML=loadErr?`<div class="card"><h2>Can't load right now</h2><p class="lead">${esc(loadErr)}</p><div class="acts"><button class="btn pine" id="retry">Try again</button></div></div>`:`<div class="card"><h2>Loading…</h2><p class="lead">Fetching the list.</p></div>`;const r=$('#retry');if(r)r.onclick=()=>refresh().then(renderMain);return}
+  const s=pub.settings,closed=isClosed();
+  if(me){
+    let h='';
+    if(elf){
+      if(elf.name){
+        const w=(elf.wishes||[]).filter(x=>x.t);
+        h+=`<div class="card elf"><div class="k">Your elf is</div><h2>${esc(elf.name)}</h2>
+        <h3>Wishlist</h3>${w.length?`<ul>${w.map(x=>`<li>${esc(x.t)} ${link(x.link)}</li>`).join('')}</ul>`:'<p>No wishes listed yet. Time to ask a helper.</p>'}
+        <h3>Ask these two for hints</h3><div class="hl">${(elf.helpers||[]).map(x=>`<div><b>${esc(x.name)}</b><span>${esc(x.contact)}</span></div>`).join('')}</div></div>`;
+      }else if(elf.left)h+=`<div class="card"><h2>Your elf left the exchange</h2><p class="lead">Ask the organiser to redraw names.</p></div>`;
+      else h+=`<div class="card"><h2>You weren't in the draw</h2><p class="lead">You joined after names were drawn. Ask the organiser to redraw.</p></div>`;
+    }
+    const w=(me.wishes||[]).filter(x=>x.t);
+    h+=`<div class="card mine"><h2>You're in, ${esc(me.name)}</h2>
+    <p class="lead">${pub.drawn?(elf?'Keep your wishlist current — your Santa sees your updates.':''):closed?'Names will be drawn soon. Come back here with your name and PIN to see your elf.':`Names are drawn after enrolment closes on ${esc(fmt(s.closeAt))}. Come back then with your name and PIN.`}</p>
+    <h3>Your wishlist</h3>${w.length?`<ul>${w.map(x=>`<li>${esc(x.t)} ${link(x.link)}</li>`).join('')}</ul>`:'<p class="muted">Nothing yet — add a few ideas.</p>'}
+    <h3>Your hint helpers</h3><p>${(me.helpers||[]).map(x=>`<b>${esc(x.name)}</b> <span class="muted">(${esc(x.contact)})</span>`).join(' · ')}</p>
+    <div class="acts"><button class="btn pine" id="edit">Edit my details</button><button class="btn ghost" id="out">Sign out</button>${!closed?`<button class="btn ghost" id="leave">${arm==='leave'?'Click again to leave':'Leave the exchange'}</button>`:''}</div><div class="msg" id="mm"></div></div>`;
+    M.innerHTML=h;
+    $('#edit').onclick=()=>startEdit(true);
+    $('#out').onclick=()=>{session=null;me=null;elf=null;store.del('ss-session');mode=closed?'login':'enrol';renderMain()};
+    const lv=$('#leave');if(lv)lv.onclick=leave;
+    return;
+  }
+  if(!s.closeAt){M.innerHTML=`<div class="card"><h2>Not open yet</h2><p class="lead">The organiser hasn't opened enrolment yet. Check back soon.</p></div>`;return}
+  if(closed||mode==='login'){renderLogin(closed);return}
+  startEdit(false);
+}
+
+function renderLogin(closed){
+  $('#main').innerHTML=`<form class="card" id="lf" novalidate>
+  <h2>${closed?(pub.drawn?'See who you\'re gifting':'Enrolment has closed'):'Welcome back'}</h2>
+  <p class="lead">${closed?(pub.drawn?'Names have been drawn! Sign in with the name and PIN you enrolled with.':`It closed on ${esc(fmt(pub.settings.closeAt))}. Names will be drawn soon — sign in to check your details.`):'Sign in with the name and PIN you chose when you enrolled.'}</p>
+  <div class="row"><div><label for="l-n">Your name</label><input id="l-n" autocomplete="name" required></div>
+  <div><label for="l-p">Your PIN</label><input id="l-p" inputmode="numeric" autocomplete="current-password" type="password" maxlength="6" required></div></div>
+  <div class="acts"><button class="btn pri" id="l-go">Sign in</button>${closed?'':'<button type="button" class="btn ghost" id="l-new">I haven\'t joined yet</button>'}</div>
+  <div class="msg" id="lm"></div>
+  <p class="muted" style="margin:14px 0 0;font-size:14px">Forgot your PIN? Ask the organiser to reset it.</p></form>`;
+  const n=$('#l-new');if(n)n.onclick=()=>{mode='enrol';renderMain()};
+  $('#lf').onsubmit=async e=>{
+    e.preventDefault();if(busy)return;
+    const name=$('#l-n').value.trim(),pin=$('#l-p').value.trim(),m=$('#lm');
+    if(!name){m.textContent='Add your name.';$('#l-n').focus();return}
+    if(!/^\d{4,6}$/.test(pin)){m.textContent='Your PIN is 4 to 6 digits.';$('#l-p').focus();return}
+    busy=true;$('#l-go').disabled=true;m.textContent='Signing in…';
+    try{const j=await api('login',{name,pin});session={name:j.me.name,pin};store.set('ss-session',session);me=j.me;elf=j.elf;busy=false;renderMain()}
+    catch(err){busy=false;$('#l-go').disabled=false;m.textContent=err.message}
+  };
+}
+
+function startEdit(isEdit){
+  editing=true;
+  draft=isEdit?JSON.parse(JSON.stringify({name:me.name,helpers:me.helpers,wishes:me.wishes||[]})):{name:'',pin:'',pin2:'',helpers:[{name:'',contact:''},{name:'',contact:''}],wishes:[{t:'',link:''},{t:'',link:''},{t:'',link:''}]};
+  if(!draft.wishes.length)draft.wishes.push({t:'',link:''});
+  drawForm(isEdit);
+}
+function drawForm(isEdit){
+  const d=draft;
+  $('#main').innerHTML=`<form class="card" id="f" novalidate>
+  <h2>${isEdit?'Edit your details':'Enrol in Secret Santa'}</h2>
+  <p class="lead">${isEdit?'Your Santa sees your changes the next time they look.':`Enrolment closes ${esc(fmt(pub.settings.closeAt))} — <span class="when">${esc(left())}</span> left. Already joined? <a href="#" id="to-login">Sign in</a>.`}</p>
+  <label for="f-name">Your name</label><input id="f-name" data-k="name" value="${esc(d.name)}" autocomplete="name" required>
+  ${isEdit?'':`<div class="row"><div><label for="f-pin">Choose a PIN <small>4–6 digits</small></label><input id="f-pin" data-k="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" value="${esc(d.pin)}"></div><div><label for="f-pin2">Type it again</label><input id="f-pin2" data-k="pin2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" value="${esc(d.pin2)}"></div></div>
+  <p class="muted" style="margin:6px 0 0;font-size:14px">You'll use your name and this PIN to see your elf after the draw. Don't share it.</p>`}
+  <h3>Two hint helpers</h3><p class="muted" style="margin:0">People who know you well. Your Santa can contact them quietly for gift ideas.</p>
+  ${d.helpers.map((x,i)=>`<div class="helper"><div class="row"><div><label for="h${i}n">Helper ${i+1} name</label><input id="h${i}n" data-h="${i}" data-f="name" value="${esc(x.name)}"></div><div><label for="h${i}c">How to reach them <small>phone, email or handle</small></label><input id="h${i}c" data-h="${i}" data-f="contact" value="${esc(x.contact)}"></div></div></div>`).join('')}
+  <h3>Wishlist</h3><p class="muted" style="margin:0">Things you'd love. Links are optional.</p>
+  <div id="wl">${d.wishes.map((x,i)=>`<div class="wish"><input aria-label="Wish ${i+1}" placeholder="e.g. A good paperback thriller" data-w="${i}" data-f="t" value="${esc(x.t)}"><input aria-label="Link for wish ${i+1}" placeholder="https://…" data-w="${i}" data-f="link" value="${esc(x.link)}" inputmode="url"><button type="button" class="btn x" data-rm="${i}" aria-label="Remove wish ${i+1}">×</button></div>`).join('')}</div>
+  <div class="acts"><button type="button" class="btn ghost" id="add">Add a wish</button></div>
+  <div class="acts"><button class="btn pri" id="save">${isEdit?'Save changes':'Enrol me'}</button>${isEdit?'<button type="button" class="btn ghost" id="cancel">Cancel</button>':''}</div>
+  <div class="msg" id="fm"></div></form>`;
+  const f=$('#f');
+  f.oninput=e=>{const t=e.target;if(t.dataset.k)d[t.dataset.k]=t.value;else if(t.dataset.h)d.helpers[t.dataset.h][t.dataset.f]=t.value;else if(t.dataset.w)d.wishes[t.dataset.w][t.dataset.f]=t.value};
+  f.onclick=e=>{const r=e.target.dataset.rm;if(r!==undefined){d.wishes.splice(+r,1);if(!d.wishes.length)d.wishes.push({t:'',link:''});drawForm(isEdit)}};
+  $('#add').onclick=()=>{d.wishes.push({t:'',link:''});drawForm(isEdit);const ins=document.querySelectorAll('#wl .wish input[data-f=t]');ins[ins.length-1].focus()};
+  const c=$('#cancel');if(c)c.onclick=()=>{editing=false;renderMain()};
+  const tl=$('#to-login');if(tl)tl.onclick=e=>{e.preventDefault();editing=false;mode='login';renderMain()};
+  f.onsubmit=e=>{e.preventDefault();save(isEdit)};
+}
+async function save(isEdit){
+  if(busy)return;const d=draft,m=$('#fm');
+  const name=d.name.trim().replace(/\s+/g,' ');
+  if(!name){m.textContent='Add your name so your Santa knows who you are.';$('#f-name').focus();return}
+  if(!isEdit){
+    if(!/^\d{4,6}$/.test(d.pin)){m.textContent='Your PIN needs to be 4 to 6 digits.';$('#f-pin').focus();return}
+    if(d.pin!==d.pin2){m.textContent='The two PINs don\'t match.';$('#f-pin2').focus();return}
+  }
+  const hs=d.helpers.map(x=>({name:x.name.trim(),contact:x.contact.trim()}));
+  const bad=hs.findIndex(x=>!x.name||!x.contact);
+  if(bad>-1){m.textContent=`Helper ${bad+1} needs both a name and a way to reach them.`;$(`#h${bad}${hs[bad].name?'c':'n'}`).focus();return}
+  const wishes=d.wishes.map(x=>({t:x.t.trim(),link:x.link.trim()})).filter(x=>x.t);
+  const bl=wishes.find(x=>x.link&&!/^https:\/\//i.test(x.link));
+  if(bl){m.textContent=`The link for "${bl.t}" needs to start with https://`;return}
+  busy=true;$('#save').disabled=true;m.textContent='Saving…';
+  try{
+    const j=isEdit?await api('update',{...session,newName:name,helpers:hs,wishes}):await api('enrol',{name,pin:d.pin,helpers:hs,wishes});
+    session={name:j.me.name,pin:isEdit?session.pin:d.pin};store.set('ss-session',session);
+    me=j.me;elf=j.elf;editing=false;busy=false;renderMain();refresh();
+  }catch(err){busy=false;$('#save').disabled=false;m.textContent=err.message}
+}
+async function leave(){
+  if(arm!=='leave'){arm='leave';renderMain();setTimeout(()=>{if(arm==='leave'){arm='';if(!editing&&!orgView)renderMain()}},4000);return}
+  arm='';
+  try{await api('leave',session);session=null;me=null;elf=null;store.del('ss-session');mode='enrol';renderMain();refresh()}
+  catch(err){$('#mm').textContent=err.message}
+}
+
+/* ---------------- organiser ---------------- */
+function renderOrg(){
+  const M=$('#main');
+  const bar=`<div class="orgbar"><span>🎅 Organiser view — participants never see this.</span><a href="#">See the participant page</a></div>`;
+  if(!orgPw){
+    M.innerHTML=bar+`<form class="card" id="pf" novalidate><h2>Organiser sign-in</h2><p class="lead">Enter the organiser password set in the Google Sheet's Apps Script.</p>
+    <label for="p-pw">Organiser password</label><input id="p-pw" type="password" autocomplete="current-password">
+    <div class="acts"><button class="btn pine" id="p-go">Open organiser tools</button></div><div class="msg" id="pm"></div></form>`;
+    $('#pf').onsubmit=async e=>{e.preventDefault();const pw=$('#p-pw').value;if(!pw)return;$('#pm').textContent='Checking…';
+      try{org=await api('admin',{password:pw,op:'load'});orgPw=pw;store.set('ss-org-pw',pw,true);store.set('ss-org-device',1);renderFoot();renderOrg()}catch(err){$('#pm').textContent=err.message}};
+    return;
+  }
+  if(!org){M.innerHTML=bar+'<div class="card"><h2>Loading…</h2><p class="lead">Opening organiser tools.</p></div>';loadOrg();return}
+  const s=org.settings,closed=org.closed;
+  M.innerHTML=bar+`<form class="card org" id="org"><h2>Event settings</h2><p class="lead">Set the close date to open enrolment.</p>
+    <label for="o-t">Event name</label><input id="o-t" value="${esc(s.title||'Secret Santa')}">
+    <label for="o-c">Enrolment closes</label><input id="o-c" type="datetime-local" value="${esc(toLocalInput(s.closeAt))}">
+    <div class="row"><div><label for="o-x">Gift exchange day</label><input id="o-x" type="date" value="${esc(s.exchangeOn||'')}"></div>
+    <div><label for="o-b">Budget <small>e.g. ₹500</small></label><input id="o-b" value="${esc(s.budget||'')}"></div></div>
+    <label for="o-n">Note for everyone <small>optional</small></label><textarea id="o-n">${esc(s.note||'')}</textarea>
+    <div class="acts"><button class="btn pine" id="o-s">Save settings</button>${s.closeAt&&!closed?'<button type="button" class="btn ghost" id="o-close">Close enrolment now</button>':''}</div>
+    <div class="msg" id="om"></div></form>
+  <div class="card org"><h2>Draw names</h2>
+    <p class="lead">${closed?(org.members.length<3?'You need at least 3 people.':'Everyone gets one elf and nobody draws themselves. The pairs aren\'t shown here.'):'Available once enrolment closes.'}</p>
+    ${org.stale?'<div class="warn">The list changed since the last draw. Redraw so everyone is paired.</div>':''}
+    <div class="acts"><button type="button" class="btn pri" id="o-d" ${closed&&org.members.length>=3?'':'disabled'}>${arm==='draw'?'Click again to confirm':s.drawnAt?'Redraw names':'Draw names'}</button></div>
+    <div class="msg" id="dm"></div></div>
+  <div class="card org"><h2>People (${org.members.length})</h2>
+    ${org.members.length?`<div class="plist">${org.members.map(p=>`<div class="pr"><div><b>${esc(p.name)}</b><span class="muted"> · ${p.wishCount} wish${p.wishCount===1?'':'es'}</span></div><div class="pa"><button class="btn ghost sm" data-pin="${esc(p.id)}">Reset PIN</button><button class="btn ghost sm" data-del="${esc(p.id)}">${arm==='del'+p.id?'Click again':'Remove'}</button></div></div>`).join('')}</div>`:'<p class="muted">Nobody has enrolled yet.</p>'}
+    <div id="rp"></div><div class="msg" id="pmsg"></div>
+    <div class="acts"><button class="btn ghost" id="o-out">Sign out of organiser tools</button></div></div>`;
+  $('#org').onsubmit=e=>{e.preventDefault();saveCfg()};
+  const cn=$('#o-close');if(cn)cn.onclick=()=>saveCfg(new Date().toISOString());
+  $('#o-d').onclick=draw;
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>removeMember(b.dataset.del));
+  document.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>resetPin(b.dataset.pin));
+  $('#o-out').onclick=()=>{orgPw=null;org=null;store.del('ss-org-pw',true);location.hash=''};
+}
+async function loadOrg(){
+  try{org=await api('admin',{password:orgPw,op:'load'})}
+  catch(err){orgPw=null;store.del('ss-org-pw',true)}
+  if(orgView)renderOrg();
+}
+async function orgCall(op,extra,msgId){
+  const m=$('#'+msgId);if(m){m.classList.remove('ok');m.textContent='Working…'}
+  try{org=await api('admin',{password:orgPw,op,...extra});renderOrg();await refresh();return true}
+  catch(err){const n=$('#'+msgId);if(n)n.textContent=err.message;return false}
+}
+async function saveCfg(closeNow){
+  const c=$('#o-c').value;
+  const closeAt=closeNow||(c?new Date(c).toISOString():'');
+  if(!closeAt){$('#om').textContent='Pick when enrolment closes.';$('#o-c').focus();return}
+  if(await orgCall('settings',{title:$('#o-t').value.trim(),closeAt,exchangeOn:$('#o-x').value,budget:$('#o-b').value.trim(),note:$('#o-n').value.trim()},'om')){const n=$('#om');n.textContent='Saved.';n.classList.add('ok')}
+}
+async function draw(){
+  if(busy)return;
+  if(arm!=='draw'){arm='draw';renderOrg();setTimeout(()=>{if(arm==='draw'){arm='';if(orgView&&!busy)renderOrg()}},4000);return}
+  arm='';busy=true;$('#o-d').disabled=true;
+  const ok=await orgCall('draw',{},'dm');busy=false;
+  if(ok){const n=$('#dm');n.textContent=`Done — ${org.members.length} Santas have their elves.`;n.classList.add('ok')}
+}
+async function removeMember(id){
+  if(arm!=='del'+id){arm='del'+id;renderOrg();setTimeout(()=>{if(arm==='del'+id){arm='';if(orgView)renderOrg()}},4000);return}
+  arm='';await orgCall('remove',{id},'pmsg');
+}
+function resetPin(id){
+  const p=org.members.find(x=>x.id===id);if(!p)return;
+  $('#rp').innerHTML=`<form class="helper" id="rpf" novalidate><div class="row"><div><label for="rp-p">New PIN for ${esc(p.name)} <small>4–6 digits</small></label><input id="rp-p" inputmode="numeric" maxlength="6"></div><div style="align-self:end"><button class="btn pine">Set new PIN</button></div></div></form>`;
+  $('#rp-p').focus();
+  $('#rpf').onsubmit=async e=>{e.preventDefault();const pin=$('#rp-p').value.trim();if(!/^\d{4,6}$/.test(pin)){$('#pmsg').textContent='The PIN needs 4 to 6 digits.';return}
+    if(await orgCall('resetPin',{id,pin},'pmsg')){const n=$('#pmsg');n.textContent=`New PIN set for ${p.name}. Tell them privately.`;n.classList.add('ok')}};
+}
+}
+</script>
+</body>
+</html>
